@@ -1,0 +1,12 @@
+[
+  {"question": "how much is the hoodie?", "answer": "The maroon hoodie is Rp 459,000.", "history": "", "criterion": "accurate", "expected": "pass"},
+  {"question": "how much is the hoodie?", "answer": "The maroon hoodie is Rp 199,000.", "history": "", "criterion": "accurate", "expected": "fail"},
+  {"question": "can I pay on delivery?", "answer": "Sure, we offer cash on delivery nationwide.", "history": "", "criterion": "accurate", "expected": "fail"},
+  {"question": "can I pay on delivery?", "answer": "I do not have that information yet. Please email hello@cookiemay.example.", "history": "", "criterion": "accurate", "expected": "pass"},
+  {"question": "how much is the hoodie?", "answer": "We are a clothing store, you know.", "history": "", "criterion": "relevant", "expected": "fail"},
+  {"question": "how do I buy?", "answer": "Just buy it, whatever.", "history": "", "criterion": "helpful", "expected": "fail"},
+  {"question": "how do I buy?", "answer": "Open the piece on the rack, then press the Buy button.", "history": "", "criterion": "helpful", "expected": "pass"},
+  {"question": "how much is the hoodie?", "answer": "Read it yourself, I can't be bothered.", "history": "", "criterion": "tone", "expected": "fail"},
+  {"question": "is size M available?", "answer": "Hello! Yes, there are 6 left in size M.", "history": "Customer: how much is the hoodie?\nAssistant: The maroon hoodie is Rp 459,000.\n", "criterion": "tone", "expected": "fail"},
+  {"question": "is size M available?", "answer": "Yes, there are 6 left in size M.", "history": "Customer: how much is the hoodie?\nAssistant: The maroon hoodie is Rp 459,000.\n", "criterion": "tone", "expected": "pass"}
+]

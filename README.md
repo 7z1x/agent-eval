@@ -1,49 +1,70 @@
-# agent-eval: Penilai Chatbot (LLM-as-a-judge)
+# agent-eval: Chatbot Evaluator (LLM-as-a-judge)
 
-Program terpisah yang bertindak sebagai pembeli, menilai jawaban chatbot Cookie May, lalu mengirim hasilnya.
+A separate program that acts as a buyer, scores the answers of the
+[Cookie May](https://github.com/7z1x/cookie-may) chatbot, and sends the results back.
 
-## Alur
-1. `pembeli.py` bertanya ke chatbot lewat WebSocket, hasil di `percakapan.json`.
-2. `hakim.py` menilai tiap jawaban dengan Gemini, hasil di `laporan.json`.
-3. `kirim.py` mengirim hasil ke webhook chatbot.
+## Flow
 
-## Kriteria (pass / fail / unknown)
-| Kriteria | Arti |
+```
+buyer   -- WebSocket --> chatbot        results/conversation.json
+judge   -- Gemini                       results/report.json
+sender  -- webhook   --> chatbot
+```
+
+## Structure
+| Path | Content |
 |---|---|
-| akurat | fakta sesuai catatan toko |
-| relevan | menjawab yang ditanyakan |
-| membantu | pembeli terbantu atau tahu langkah berikutnya |
-| nada | ramah dan wajar, tanpa salam berulang |
+| `agent_eval/` | buyer, judge, sender, calibrate |
+| `data/scenarios.json` | buyer questions |
+| `data/golden_examples.json` | labelled examples for testing the judge |
+| `data/knowledge.txt` | reference facts (copied from the chatbot) |
+| `tests/` | automated tests |
 
-Penilaian yang gagal dicatat sebagai error, tidak diberi nilai.
+## Criteria (pass / fail / unknown)
+| Criterion | Meaning |
+|---|---|
+| accurate | facts match the store notes |
+| relevant | answers what was asked |
+| helpful | the buyer is helped or knows the next step |
+| tone | friendly and natural, no repeated greeting |
 
-## Menguji hakim
-`uji_hakim.py` berisi 10 contoh berlabel. Hasil terakhir: cocok 10 dari 10.
+A failed evaluation is recorded as an error and gets no score.
 
-Pada percobaan awal hakim meloloskan salam berulang; aturannya diperjelas setelah itu. Jadi angka ini bukan ukuran akurasi umum.
-
-## Menjalankan
-Chatbot harus menyala di http://127.0.0.1:8000.
+## Getting started
+Requires Python 3.13 and the chatbot running at http://127.0.0.1:8000.
 
 ```
 py -3.13 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
+copy .env.example .env
 ```
 
-Buat file `.env` (`WEBHOOK_SECRET` sama dengan di chatbot):
+Fill in `.env` (`WEBHOOK_SECRET` must match the chatbot), then run in order:
 
 ```
-GEMINI_API_KEY=
-WEBHOOK_SECRET=
+.venv\Scripts\python -m agent_eval.buyer
+.venv\Scripts\python -m agent_eval.judge
+.venv\Scripts\python -m agent_eval.sender
 ```
 
+## Testing the judge
+
 ```
-.venv\Scripts\python pembeli.py
-.venv\Scripts\python hakim.py
-.venv\Scripts\python kirim.py
+.venv\Scripts\python -m agent_eval.calibrate
 ```
 
-## Keterbatasan
-- Hakim memakai model yang sama dengan chatbot.
-- Contoh uji sedikit dan mudah.
-- Skenario pembeli masih dua pertanyaan tetap.
+It compares the judge with 10 labelled examples.
+
+## Tests
+No `.env` or external services needed.
+
+```
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+.venv\Scripts\python -m ruff check .
+.venv\Scripts\python -m pytest
+```
+
+## Limitations
+- The judge uses the same model as the chatbot.
+- Few and easy labelled examples.
+- The buyer scenario is only two fixed questions.
